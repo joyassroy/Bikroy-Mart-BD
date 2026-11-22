@@ -112,6 +112,7 @@ model Product {
   flashDeals    FlashDeal[]
   promoOfferItems PromoOfferItem[]
   districtPrices DistrictPrice[]
+  clicks        ProductClick[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -429,4 +430,16 @@ model CustomRequest {
   @@index([userId])
   @@index([managerId])
   @@index([status])
+}
+
+model ProductClick {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  district  String   @default("Unknown")
+  createdAt DateTime @default(now())
+
+  @@index([productId, createdAt])
+  @@index([district, createdAt])
+  @@index([createdAt])
 }

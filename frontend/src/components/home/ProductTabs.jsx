@@ -1,11 +1,14 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { ChevronRight, SlidersHorizontal, PackageSearch } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { useLanguage } from "@/i18n/LanguageContext";
 import api from "@/lib/axios";
 import useDistrict from "@/helper/useDistrict";
+
+const PAGE_SIZE = 12;
+const INITIAL_PAGES = 2;
 
 export default function ProductTabs() {
   const [activeTab, setActiveTab] = useState("newest");
@@ -14,8 +17,17 @@ export default function ProductTabs() {
   const [products, setProducts] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [nextPage, setNextPage] = useState(INITIAL_PAGES + 1);
+  const [hasMore, setHasMore] = useState(false);
   const { t, language } = useLanguage();
   const district = useDistrict();
+
+  const sentinelRef = useRef(null);
+  const fetchIdRef = useRef(0);
+  const loadingMoreRef = useRef(false);
+  const featuredModeRef = useRef(false);
+  const totalPagesRef = useRef(1);
 
   const tabs = [
     { label: t.featured, value: "featured" },
@@ -36,39 +48,85 @@ export default function ProductTabs() {
       });
   }, []);
 
-  useEffect(() => {
-    fetchProducts();
-  }, [activeTab, activeCategory, district]);
+  const buildParams = useCallback(
+    (useFeatured, page) => {
+      const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+      if (district) params.set("district", district);
+      if (activeCategory !== "all") params.set("category", activeCategory);
+      if (useFeatured) {
+        params.set("featured", "true");
+        params.set("sort", "newest");
+      } else if (activeTab !== "featured") {
+        params.set("sort", activeTab);
+      }
+      return params;
+    },
+    [activeCategory, activeTab, district]
+  );
 
-  const buildParams = (useFeatured) => {
-    const params = new URLSearchParams({ limit: "12" });
-    if (district) params.set("district", district);
-    if (activeCategory !== "all") params.set("category", activeCategory);
-    if (useFeatured) {
-      params.set("featured", "true");
-      params.set("sort", "newest");
-    } else if (activeTab !== "featured") {
-      params.set("sort", activeTab);
-    }
-    return params;
-  };
+  const fetchPage = useCallback(
+    async (page, useFeatured) => {
+      const res = await api.get(`/products?${buildParams(useFeatured, page).toString()}`);
+      return { data: res.data.data || [], pagination: res.data.pagination || {} };
+    },
+    [buildParams]
+  );
 
-  const fetchProducts = async () => {
+  const loadInitial = useCallback(async () => {
+    const fetchId = ++fetchIdRef.current;
+    const startFeatured = activeTab === "featured";
+    featuredModeRef.current = startFeatured;
+    loadingMoreRef.current = false;
+
+    setLoading(true);
+    setLoadingMore(false);
+    setProducts([]);
+    setTotal(0);
+    setNextPage(INITIAL_PAGES + 1);
+    setHasMore(false);
+    totalPagesRef.current = 1;
+
     try {
-      setLoading(true);
-      let res = await api.get(`/products?${buildParams(activeTab === "featured").toString()}`);
-      let data = res.data.data || [];
+      let pages = await Promise.all(
+        Array.from({ length: INITIAL_PAGES }, (_, index) => fetchPage(index + 1, startFeatured))
+      );
 
-      // A category may have no featured products — fall back to its full list.
-      if (activeTab === "featured" && activeCategory !== "all" && data.length === 0) {
-        res = await api.get(`/products?${buildParams(false).toString()}`);
-        data = res.data.data || [];
+      let data = pages.flatMap((page) => page.data);
+      let pagination = pages[0]?.pagination || {};
+
+      if (
+        startFeatured &&
+        activeCategory !== "all" &&
+        data.length === 0 &&
+        fetchId === fetchIdRef.current
+      ) {
+        featuredModeRef.current = false;
+        pages = await Promise.all(
+          Array.from({ length: INITIAL_PAGES }, (_, index) => fetchPage(index + 1, false))
+        );
+        data = pages.flatMap((page) => page.data);
+        pagination = pages[0]?.pagination || {};
       }
 
-      setProducts(data);
-      setTotal(res.data.pagination?.total ?? data.length);
+      if (fetchId !== fetchIdRef.current) return;
+
+      const seen = new Set();
+      const unique = data.filter((product) => {
+        if (seen.has(product.id)) return false;
+        seen.add(product.id);
+        return true;
+      });
+      const next = INITIAL_PAGES + 1;
+
+      setProducts(unique);
+      setTotal(pagination.total ?? unique.length);
+      totalPagesRef.current =
+        pagination.totalPages || Math.ceil((pagination.total ?? unique.length) / PAGE_SIZE) || 1;
+      setNextPage(next);
+      setHasMore(next <= totalPagesRef.current);
     } catch (err) {
       console.error(err);
+      if (fetchId !== fetchIdRef.current) return;
       setProducts([
         { id: "1", name: "Brooke Bond Taaza Tea 400gm", price: 250, images: ["🍵"] },
         { id: "2", name: "ACI Pure Salt 1kg", price: 42, images: ["🧂"] },
@@ -78,10 +136,66 @@ export default function ProductTabs() {
         { id: "6", name: "Dano Daily Pusti Milk 500gm", price: 400, dealPrice: 380, images: ["🥛"], badge: "5% OFF" },
       ]);
       setTotal(6);
+      totalPagesRef.current = 1;
+      setHasMore(false);
     } finally {
-      setLoading(false);
+      if (fetchId === fetchIdRef.current) setLoading(false);
     }
-  };
+  }, [activeCategory, activeTab, fetchPage]);
+
+  const loadMore = useCallback(async () => {
+    if (loading || loadingMoreRef.current || !hasMore || nextPage > totalPagesRef.current) return;
+
+    const fetchId = fetchIdRef.current;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+
+    try {
+      const { data, pagination } = await fetchPage(nextPage, featuredModeRef.current);
+      if (fetchId !== fetchIdRef.current) return;
+
+      if (pagination?.totalPages) totalPagesRef.current = pagination.totalPages;
+      if (pagination?.total !== undefined) setTotal(pagination.total);
+
+      setProducts((prev) => {
+        const seen = new Set(prev.map((product) => product.id));
+        const unique = data.filter((product) => {
+          if (seen.has(product.id)) return false;
+          seen.add(product.id);
+          return true;
+        });
+        return [...prev, ...unique];
+      });
+
+      const next = nextPage + 1;
+      setNextPage(next);
+      setHasMore(next <= totalPagesRef.current);
+    } catch (err) {
+      console.error(err);
+      if (fetchId === fetchIdRef.current) setHasMore(false);
+    } finally {
+      loadingMoreRef.current = false;
+      if (fetchId === fetchIdRef.current) setLoadingMore(false);
+    }
+  }, [fetchPage, hasMore, loading, nextPage]);
+
+  useEffect(() => {
+    loadInitial();
+  }, [loadInitial]);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || loading || !hasMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) loadMore();
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loadMore, loading]);
 
   const categoryPill = (active) =>
     `px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap flex-shrink-0 border transition-all duration-200 ${
@@ -190,11 +304,26 @@ export default function ProductTabs() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5 md:gap-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5 md:gap-3">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+          <div ref={sentinelRef} className="flex min-h-[2.5rem] items-center justify-center py-4">
+            {loadingMore && (
+              <span className="flex items-center gap-2 text-xs font-medium text-[#667085]">
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#E5E7EB] border-t-[#EC008C]" />
+                {t.loadingMore}
+              </span>
+            )}
+          </div>
+          {!hasMore && (
+            <p className="pb-2 text-center text-[11px] font-medium text-[#98A2B3]">
+              {t.allProductsLoaded}
+            </p>
+          )}
+        </>
       )}
     </section>
   );

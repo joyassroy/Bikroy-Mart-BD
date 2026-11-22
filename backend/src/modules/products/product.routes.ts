@@ -15,6 +15,7 @@ router.get("/suggestions", productController.getSearchSuggestions);
 router.get("/featured", productController.getFeaturedProducts);
 router.get("/slug/:slug", productController.getProductBySlug);
 router.get("/:id", productController.getProductById);
+router.post("/:id/click", productController.recordProductClick);
 
 router.post(
   "/",

@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { Prisma } from "@prisma/client";
 import prisma from "../../config/db";
 import { sendSuccess, sendError } from "../../utils/apiResponse";
 
@@ -310,6 +311,155 @@ export const getOrdersByZila = async (req: Request, res: Response) => {
     const result = Object.values(zilaMap).sort((a, b) => b.totalRevenue - a.totalRevenue);
 
     return sendSuccess(res, "Orders by zila fetched", result);
+  } catch (error: any) {
+    return sendError(res, error.message);
+  }
+};
+
+export const getProductClicksAnalytics = async (req: Request, res: Response) => {
+  try {
+    const bdNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+    const todayStart = new Date(bdNow.getFullYear(), bdNow.getMonth(), bdNow.getDate(), 0, 0, 0, 0);
+    const period = (req.query.period as string) || "30d";
+
+    let since: Date | null = null;
+    if (period === "today") since = new Date(todayStart);
+    else if (period === "7d") {
+      since = new Date(todayStart);
+      since.setDate(since.getDate() - 6);
+    } else if (period === "30d") {
+      since = new Date(todayStart);
+      since.setDate(since.getDate() - 29);
+    }
+
+    const where: Prisma.ProductClickWhereInput = since ? { createdAt: { gte: since } } : {};
+
+    const [totalClicks, productGroups, districtGroups, productDistrictGroups] = await Promise.all([
+      prisma.productClick.count({ where }),
+      prisma.productClick.groupBy({
+        by: ["productId"],
+        _count: true,
+        where,
+        orderBy: { _count: { productId: "desc" } },
+      }),
+      prisma.productClick.groupBy({
+        by: ["district"],
+        _count: true,
+        where,
+        orderBy: { _count: { district: "desc" } },
+      }),
+      prisma.productClick.groupBy({
+        by: ["productId", "district"],
+        _count: true,
+        where,
+      }),
+    ]);
+
+    const topGroups = productGroups.slice(0, 20);
+    const topIds = topGroups.map((group) => group.productId);
+
+    const products = topIds.length
+      ? await prisma.product.findMany({
+          where: { id: { in: topIds } },
+          select: {
+            id: true,
+            name: true,
+            nameBn: true,
+            slug: true,
+            images: true,
+            category: { select: { name: true, nameBn: true } },
+          },
+        })
+      : [];
+    const productMap = new Map(products.map((product) => [product.id, product]));
+
+    const breakdownMap = new Map<string, { district: string; clicks: number }[]>();
+    const districtProductSets = new Map<string, Set<string>>();
+    for (const group of productDistrictGroups) {
+      const district = group.district || "Unknown";
+      const list = breakdownMap.get(group.productId) || [];
+      list.push({ district, clicks: group._count });
+      breakdownMap.set(group.productId, list);
+
+      const productIds = districtProductSets.get(district) || new Set<string>();
+      productIds.add(group.productId);
+      districtProductSets.set(district, productIds);
+    }
+
+    const topProducts = topGroups.map((group, index) => {
+      const product = productMap.get(group.productId);
+      const districts = (breakdownMap.get(group.productId) || []).sort((a, b) => b.clicks - a.clicks);
+      return {
+        id: group.productId,
+        rank: index + 1,
+        name: product?.name || "Unknown",
+        nameBn: product?.nameBn || null,
+        slug: product?.slug || "",
+        image: product?.images?.[0] || null,
+        category: product?.category
+          ? { name: product.category.name, nameBn: product.category.nameBn }
+          : null,
+        clicks: group._count,
+        districtCount: districts.length,
+        topDistrict: districts[0]?.district || "Unknown",
+        districts,
+      };
+    });
+
+    const byDistrict = districtGroups.map((group) => {
+      const district = group.district || "Unknown";
+      return {
+        district,
+        clicks: group._count,
+        productCount: districtProductSets.get(district)?.size || 0,
+      };
+    });
+
+    const trendWhere = since ? Prisma.sql`WHERE "createdAt" >= ${since}` : Prisma.empty;
+    const rawTrend = await prisma.$queryRaw<Array<{ date: string; clicks: number }>>(Prisma.sql`
+      SELECT TO_CHAR(DATE_TRUNC('day', "createdAt" AT TIME ZONE 'Asia/Dhaka'), 'YYYY-MM-DD') AS date,
+             COUNT(*)::int AS clicks
+      FROM "ProductClick"
+      ${trendWhere}
+      GROUP BY 1
+      ORDER BY 1 ASC
+    `);
+
+    const formatDate = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+    let trend: { date: string; clicks: number }[];
+    if (since && period !== "all") {
+      const dayCount = period === "today" ? 1 : period === "7d" ? 7 : 30;
+      const trendMap = new Map(rawTrend.map((row) => [row.date, Number(row.clicks)]));
+      trend = Array.from({ length: dayCount }, (_, index) => {
+        const day = new Date(todayStart);
+        day.setDate(day.getDate() - (dayCount - 1 - index));
+        const date = formatDate(day);
+        return { date, clicks: trendMap.get(date) || 0 };
+      });
+    } else {
+      trend = rawTrend.map((row) => ({ date: row.date, clicks: Number(row.clicks) }));
+    }
+
+    const topProduct = topProducts[0] || null;
+    const topDistrict = byDistrict[0] || null;
+
+    return sendSuccess(res, "Product clicks analytics fetched", {
+      summary: {
+        totalClicks,
+        productsClicked: productGroups.length,
+        districtsCovered: districtGroups.length,
+        avgClicksPerProduct: productGroups.length
+          ? Math.round((totalClicks / productGroups.length) * 10) / 10
+          : 0,
+        topProduct,
+        topDistrict,
+      },
+      trend,
+      byDistrict,
+      topProducts,
+    });
   } catch (error: any) {
     return sendError(res, error.message);
   }

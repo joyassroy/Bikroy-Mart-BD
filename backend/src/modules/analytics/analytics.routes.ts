@@ -13,5 +13,6 @@ router.get("/revenue-by-district", authenticate, authorize("ADMIN"), analyticsCo
 router.get("/products-by-zila", authenticate, authorize("ADMIN"), analyticsController.getProductsByZila);
 router.get("/orders-by-zila", authenticate, authorize("ADMIN"), analyticsController.getOrdersByZila);
 router.get("/recent-orders", authenticate, authorize("ADMIN"), analyticsController.getRecentOrders);
+router.get("/product-clicks", authenticate, authorize("ADMIN"), analyticsController.getProductClicksAnalytics);
 
 export default router;

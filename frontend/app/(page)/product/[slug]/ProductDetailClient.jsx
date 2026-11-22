@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
@@ -31,6 +31,7 @@ export default function ProductDetailClient({ slug: propSlug, initialProduct = n
   const [activeImage, setActiveImage] = useState(0);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: "" });
   const [submittingReview, setSubmittingReview] = useState(false);
+  const trackedSlugRef = useRef(null);
   const catName = (cat) => cat ? (language === "bn" ? (cat.nameBn || cat.name) : cat.name) : "";
 
   const isInProductRequests = productRequestItems.some((i) => i.productId === product?.id);
@@ -38,6 +39,12 @@ export default function ProductDetailClient({ slug: propSlug, initialProduct = n
   useEffect(() => {
     if (slug) fetchProduct();
   }, [slug]);
+
+  useEffect(() => {
+    if (!product?.id || !slug || trackedSlugRef.current === slug) return;
+    trackedSlugRef.current = slug;
+    api.post(`/products/${product.id}/click`, { district }).catch(() => {});
+  }, [district, product?.id, slug]);
 
   const fetchProduct = async () => {
     try {

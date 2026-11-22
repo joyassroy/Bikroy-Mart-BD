@@ -481,6 +481,28 @@ export const getProductById = async (req: Request, res: Response) => {
   }
 };
 
+export const recordProductClick = async (req: Request, res: Response) => {
+  try {
+    const productId = String(req.params.id);
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
+    if (!product) return sendError(res, "Product not found", 404);
+
+    const rawDistrict = req.body?.district;
+    const district = typeof rawDistrict === "string" ? rawDistrict.trim().slice(0, 100) : "";
+
+    await prisma.productClick.create({
+      data: { productId, district: district || "Unknown" },
+    });
+
+    return sendSuccess(res, "Click recorded", null, 201);
+  } catch (error: any) {
+    return sendError(res, error.message);
+  }
+};
+
 export const getFeaturedProducts = async (req: Request, res: Response) => {
   try {
     const { district } = req.query;
