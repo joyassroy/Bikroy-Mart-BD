@@ -18,7 +18,7 @@ export const metadata = {
     description:
       "Track your delivery in real-time with live rider map and status updates.",
     url: `${SITE_URL}/track-order`,
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Track Order" }],
+    images: [{ url: "/og-image.png?v=2", width: 1200, height: 630, alt: "Track Order" }],
   },
 };
 

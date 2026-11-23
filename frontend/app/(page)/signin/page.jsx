@@ -13,7 +13,7 @@ export const metadata = {
     title: "Sign In | Bikroymart BD",
     description: "Access your Bikroymart BD account.",
     url: `${SITE_URL}/signin`,
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Sign In to Bikroymart BD" }],
+    images: [{ url: "/og-image.png?v=2", width: 1200, height: 630, alt: "Sign In to Bikroymart BD" }],
   },
 };
 

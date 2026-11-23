@@ -16,13 +16,13 @@ export const metadata = {
     url: `${SITE_URL}/product-request`,
     siteName: "Bikroymart BD",
     type: "website",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Product Request at Bikroymart BD" }],
+    images: [{ url: "/og-image.png?v=2", width: 1200, height: 630, alt: "Product Request at Bikroymart BD" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Product Request | Bikroymart BD",
     description: "Request any item not currently in stock.",
-    images: ["/og-image.png"],
+    images: ["/og-image.png?v=2"],
   },
 };
 

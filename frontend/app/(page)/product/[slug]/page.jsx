@@ -2,6 +2,17 @@ import ProductDetailClient from "./ProductDetailClient";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bmaart.com";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5004/api";
+const IMAGE_BASE_URL = API_BASE_URL.replace(/\/api$/, "");
+const OG_IMAGE = "/og-image.png?v=2";
+
+function normalizeProductImage(image) {
+  if (!image || (!image.startsWith("http") && !image.startsWith("/"))) return null;
+  return image.startsWith("/") ? `${IMAGE_BASE_URL}${image}` : image;
+}
+
+function getProductImages(product) {
+  return (product?.images || []).map(normalizeProductImage).filter(Boolean);
+}
 
 async function fetchProductData(slug) {
   try {
@@ -45,7 +56,7 @@ export async function generateMetadata({ params }) {
         title: `${fallbackTitle} | Bikroymart BD`,
         description: `Order fresh groceries & daily essentials with fast 60-minute delivery.`,
         url: `${SITE_URL}/product/${slug}`,
-        images: [{ url: "/og-image.png", width: 1200, height: 630, alt: fallbackTitle }],
+        images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: fallbackTitle }],
       },
     };
   }
@@ -55,15 +66,16 @@ export async function generateMetadata({ params }) {
     ? product.description.replace(/\s+/g, " ").trim().slice(0, 160)
     : `Buy ${product.name} online at Bikroymart BD for ৳${product.price}. Fresh quality, best market price & 60-minute fast delivery in Bangladesh.`;
 
-  const primaryImage = product.images?.[0] || "/og-image.png";
-  const ogImages = product.images?.length
-    ? product.images.map((img) => ({
-        url: img,
+  const productImages = getProductImages(product);
+  const primaryImage = productImages[0] || OG_IMAGE;
+  const ogImages = productImages.length
+    ? productImages.map((url) => ({
+        url,
         width: 800,
         height: 800,
         alt: product.name,
       }))
-    : [{ url: "/og-image.png", width: 1200, height: 630, alt: product.name }];
+    : [{ url: OG_IMAGE, width: 1200, height: 630, alt: product.name }];
 
   const keywords = [
     product.name,
@@ -104,13 +116,14 @@ export async function generateMetadata({ params }) {
 export default async function Page({ params }) {
   const { slug } = await params;
   const product = await fetchProductData(slug);
+  const productImages = getProductImages(product);
 
   const productJsonLd = product
     ? {
         "@context": "https://schema.org",
         "@type": "Product",
         name: product.name,
-        image: product.images?.length ? product.images : [`${SITE_URL}/og-image.png`],
+        image: productImages.length ? productImages : [`${SITE_URL}/og-image.png?v=2`],
         description: product.description || product.name,
         sku: product.id || slug,
         category: product.category?.name || "Grocery",

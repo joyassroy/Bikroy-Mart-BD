@@ -20,7 +20,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.png?v=2",
         width: 1200,
         height: 630,
         alt: "About Bikroymart BD",
@@ -32,7 +32,7 @@ export const metadata = {
     title: "About Us | Bikroymart BD",
     description:
       "Learn about Bikroymart BD - Bangladesh's next-generation online grocery store.",
-    images: ["/og-image.png"],
+    images: ["/og-image.png?v=2"],
   },
 };
 

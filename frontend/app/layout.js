@@ -65,7 +65,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.png?v=2",
         width: 1200,
         height: 630,
         alt: "Bikroymart BD - Best Online Grocery Shopping in Bangladesh",
@@ -77,7 +77,7 @@ export const metadata = {
     title: "Bikroymart BD - Best Online Grocery Shopping in Bangladesh",
     description:
       "Fresh groceries and daily essentials delivered to your doorstep in 60 minutes with live GPS tracking.",
-    images: ["/og-image.png"],
+    images: ["/og-image.png?v=2"],
     creator: "@bikroymartbd",
     site: "@bikroymartbd",
   },
@@ -116,7 +116,7 @@ export default function RootLayout({ children }) {
     alternateName: ["Bikroy-Mart", "Bmaart", "Bikroy Mart BD"],
     url: SITE_URL,
     logo: `${SITE_URL}/icon.png`,
-    image: `${SITE_URL}/og-image.png`,
+    image: `${SITE_URL}/og-image.png?v=2`,
     description:
       "Next-Gen E-Commerce & Live Tracking Grocery Platform in Bangladesh.",
     telephone: "+8801810117100",
