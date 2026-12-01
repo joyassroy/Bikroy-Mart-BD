@@ -43,6 +43,15 @@ export default function ProductDetailClient({ slug: propSlug, initialProduct = n
   useEffect(() => {
     if (!product?.id || !slug || trackedSlugRef.current === slug) return;
     trackedSlugRef.current = slug;
+    try {
+      const raw = sessionStorage.getItem("bm-last-clicked-product");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.id === product.id && Date.now() - parsed.ts < 5000) {
+          return;
+        }
+      }
+    } catch {}
     api.post(`/products/${product.id}/click`, { district }).catch(() => {});
   }, [district, product?.id, slug]);
 

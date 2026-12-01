@@ -17,13 +17,13 @@ export const metadata = {
     url: `${SITE_URL}/privacy-policy`,
     siteName: "Bikroymart BD",
     type: "website",
-    images: [{ url: "/og-image.png?v=2", width: 1200, height: 630, alt: "Bikroymart BD Privacy Policy" }],
+    images: [{ url: "/og-image.png?v=3", width: 1200, height: 630, alt: "Bikroymart BD Privacy Policy" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Privacy Policy | Bikroymart BD",
     description: "Learn how Bikroymart BD safeguards your data.",
-    images: ["/og-image.png?v=2"],
+    images: ["/og-image.png?v=3"],
   },
 };
 

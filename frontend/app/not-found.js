@@ -44,7 +44,7 @@ function NotFoundContent() {
           <div className="mt-8 pt-6 border-t border-[#E5E7EB]">
             <p className="text-xs text-[#99A0B4] mb-2">{t.needHelp}</p>
             <a
-              href="https://wa.me/8801810117100"
+              href="https://wa.me/8801713678644"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0067A0] hover:text-[#00215B] transition"

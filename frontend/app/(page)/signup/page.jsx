@@ -13,7 +13,7 @@ export const metadata = {
     title: "Create an Account | Bikroymart BD",
     description: "Join Bangladesh's premier online grocery shopping platform.",
     url: `${SITE_URL}/signup`,
-    images: [{ url: "/og-image.png?v=2", width: 1200, height: 630, alt: "Join Bikroymart BD" }],
+    images: [{ url: "/og-image.png?v=3", width: 1200, height: 630, alt: "Join Bikroymart BD" }],
   },
 };
 

@@ -319,7 +319,8 @@ export const getOrdersByZila = async (req: Request, res: Response) => {
 export const getProductClicksAnalytics = async (req: Request, res: Response) => {
   try {
     const bdNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
-    const todayStart = new Date(bdNow.getFullYear(), bdNow.getMonth(), bdNow.getDate(), 0, 0, 0, 0);
+    const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
+    const todayStart = new Date(Date.UTC(bdNow.getFullYear(), bdNow.getMonth(), bdNow.getDate(), 0, 0, 0, 0) - BD_OFFSET_MS);
     const period = (req.query.period as string) || "30d";
 
     let since: Date | null = null;
@@ -417,7 +418,7 @@ export const getProductClicksAnalytics = async (req: Request, res: Response) => 
 
     const trendWhere = since ? Prisma.sql`WHERE "createdAt" >= ${since}` : Prisma.empty;
     const rawTrend = await prisma.$queryRaw<Array<{ date: string; clicks: number }>>(Prisma.sql`
-      SELECT TO_CHAR(DATE_TRUNC('day', "createdAt" AT TIME ZONE 'Asia/Dhaka'), 'YYYY-MM-DD') AS date,
+      SELECT TO_CHAR(DATE_TRUNC('day', ("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Dhaka'), 'YYYY-MM-DD') AS date,
              COUNT(*)::int AS clicks
       FROM "ProductClick"
       ${trendWhere}
@@ -425,8 +426,10 @@ export const getProductClicksAnalytics = async (req: Request, res: Response) => 
       ORDER BY 1 ASC
     `);
 
-    const formatDate = (date: Date) =>
-      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const formatDate = (date: Date) => {
+      const bd = new Date(date.getTime() + BD_OFFSET_MS);
+      return `${bd.getUTCFullYear()}-${String(bd.getUTCMonth() + 1).padStart(2, "0")}-${String(bd.getUTCDate()).padStart(2, "0")}`;
+    };
 
     let trend: { date: string; clicks: number }[];
     if (since && period !== "all") {

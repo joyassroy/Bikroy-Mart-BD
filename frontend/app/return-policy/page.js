@@ -17,13 +17,13 @@ export const metadata = {
     url: `${SITE_URL}/return-policy`,
     siteName: "Bikroymart BD",
     type: "website",
-    images: [{ url: "/og-image.png?v=2", width: 1200, height: 630, alt: "Bikroymart BD Return & Refund Policy" }],
+    images: [{ url: "/og-image.png?v=3", width: 1200, height: 630, alt: "Bikroymart BD Return & Refund Policy" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Return & Refund Policy | Bikroymart BD",
     description: "Learn about our customer-friendly return and refund process.",
-    images: ["/og-image.png?v=2"],
+    images: ["/og-image.png?v=3"],
   },
 };
 

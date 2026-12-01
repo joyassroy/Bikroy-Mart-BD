@@ -65,7 +65,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/og-image.png?v=2",
+        url: "/og-image.png?v=3",
         width: 1200,
         height: 630,
         alt: "Bikroymart BD - Best Online Grocery Shopping in Bangladesh",
@@ -77,7 +77,7 @@ export const metadata = {
     title: "Bikroymart BD - Best Online Grocery Shopping in Bangladesh",
     description:
       "Fresh groceries and daily essentials delivered to your doorstep in 60 minutes with live GPS tracking.",
-    images: ["/og-image.png?v=2"],
+    images: ["/og-image.png?v=3"],
     creator: "@bikroymartbd",
     site: "@bikroymartbd",
   },
@@ -116,10 +116,10 @@ export default function RootLayout({ children }) {
     alternateName: ["Bikroy-Mart", "Bmaart", "Bikroy Mart BD"],
     url: SITE_URL,
     logo: `${SITE_URL}/icon.png`,
-    image: `${SITE_URL}/og-image.png?v=2`,
+    image: `${SITE_URL}/og-image.png?v=3`,
     description:
       "Next-Gen E-Commerce & Live Tracking Grocery Platform in Bangladesh.",
-    telephone: "+8801810117100",
+    telephone: "+8801713678644",
     priceRange: "৳",
     address: {
       "@type": "PostalAddress",
@@ -127,13 +127,13 @@ export default function RootLayout({ children }) {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+8801810117100",
+      telephone: "+8801713678644",
       contactType: "customer service",
       areaServed: "BD",
       availableLanguage: ["Bengali", "English"],
     },
     sameAs: [
-      "https://facebook.com/bikroymartbd",
+      "https://www.facebook.com/bmaartbd",
       "https://instagram.com/bikroymartbd",
     ],
   };

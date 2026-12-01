@@ -1,7 +1,8 @@
 "use client";
 import { useState, useEffect, Fragment } from "react";
 import api from "@/lib/axios";
-import { MousePointerClick, Package, MapPin, TrendingUp, Loader2, ChevronDown } from "lucide-react";
+import { MousePointerClick, Package, MapPin, TrendingUp, Loader2, ChevronDown, RefreshCw } from "lucide-react";
+import toast from "react-hot-toast";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from "recharts";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -34,6 +35,7 @@ export default function ProductClicksPage() {
       setData(res.data.data || { summary: {}, trend: [], byDistrict: [], topProducts: [] });
     } catch (err) {
       console.error(err);
+      toast.error(err?.response?.data?.message || "Failed to load product clicks");
       setData({ summary: {}, trend: [], byDistrict: [], topProducts: [] });
     } finally {
       setLoading(false);
@@ -100,6 +102,13 @@ export default function ProductClicksPage() {
               {t[item.labelKey]}
             </button>
           ))}
+          <button
+            onClick={fetchData}
+            title="Refresh"
+            className="p-1.5 rounded-full bg-white text-[#667085] border border-[#E5E7EB] hover:border-[#EC008C]/50 hover:text-[#EC008C] transition-colors"
+          >
+            <RefreshCw size={14} />
+          </button>
         </div>
       </div>
 

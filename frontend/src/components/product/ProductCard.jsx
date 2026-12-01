@@ -7,6 +7,9 @@ import { addToCart } from "@/redux/cartSlice";
 import { ShoppingCart, Star, Pencil, Trash2, X, Flame, TrendingUp } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLanguage } from "@/i18n/LanguageContext";
+import useDistrict from "@/helper/useDistrict";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5004/api";
 
 const EditProductModal = dynamic(() => import("./EditProductModal"), { ssr: false });
 const CountdownTimer = dynamic(() => import("@/components/ui/CountdownTimer"), { ssr: false });
@@ -44,6 +47,7 @@ function DeleteModal({ product, onConfirm, onCancel }) {
 const ProductCard = memo(function ProductCard({ product, showActions, onDelete, onProductUpdated }) {
   const dispatch = useDispatch();
   const { t, language } = useLanguage();
+  const district = useDistrict();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -96,9 +100,25 @@ const ProductCard = memo(function ProductCard({ product, showActions, onDelete, 
     onDelete?.(product.id);
   }, [onDelete, product.id]);
 
+  const handleCardClick = useCallback(() => {
+    if (!product?.id) return;
+    try {
+      sessionStorage.setItem(
+        "bm-last-clicked-product",
+        JSON.stringify({ id: product.id, ts: Date.now() })
+      );
+      fetch(`${API_BASE_URL}/products/${product.id}/click`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ district }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {}
+  }, [district, product?.id]);
+
   return (
     <>
-      <Link href={`/product/${product.slug}`} className="block bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] hover:border-[#EC008C]/30 hover:shadow-[0_8px_30px_rgba(236,0,140,0.12)] transition-all duration-300 hover:-translate-y-1 group cursor-pointer" style={{ borderRadius: "16px" }}>
+      <Link href={`/product/${product.slug}`} onClick={handleCardClick} className="block bg-white rounded-2xl overflow-hidden border border-[#E5E7EB] hover:border-[#EC008C]/30 hover:shadow-[0_8px_30px_rgba(236,0,140,0.12)] transition-all duration-300 hover:-translate-y-1 group cursor-pointer" style={{ borderRadius: "16px" }}>
         <div className="relative bg-gradient-to-b from-[#F9FAFB] to-[#F4F7FB] flex items-center justify-center overflow-hidden rounded-t-xl" style={{ aspectRatio: "1/1" }}>
           {hasDiscount && discountPercent > 0 && (
             <span className="absolute top-2 left-2 bg-gradient-to-r from-[#FF6B6B] to-[#FF4757] text-white text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-lg z-10 shadow-sm">

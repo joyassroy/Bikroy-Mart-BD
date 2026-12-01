@@ -28,7 +28,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/og-image.png?v=2",
+        url: "/og-image.png?v=3",
         width: 1200,
         height: 630,
         alt: "Shop Online at Bikroymart BD",
@@ -40,7 +40,7 @@ export const metadata = {
     title: "Shop Online - Fresh Groceries & Daily Essentials | Bikroymart BD",
     description:
       "Order fresh groceries, organic produce & daily essentials online with 60-minute express delivery.",
-    images: ["/og-image.png?v=2"],
+    images: ["/og-image.png?v=3"],
   },
 };
 
