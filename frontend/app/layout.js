@@ -117,7 +117,7 @@ export default function RootLayout({ children }) {
     name: "Bikroymart BD",
     alternateName: ["Bikroy-Mart", "Bmaart", "Bikroy Mart BD"],
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.png`,
+    logo: `${SITE_URL}/icon.png?v=4`,
     image: `${SITE_URL}/og-image.png?v=4`,
     description:
       "Next-Gen E-Commerce & Live Tracking Grocery Platform in Bangladesh.",
