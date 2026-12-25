@@ -47,13 +47,15 @@ export const metadata = {
   manifest: "/site.webmanifest",
   icons: {
     icon: [
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon-v6.ico", sizes: "any" },
+      { url: "/favicon-16x16.png?v=6", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png?v=6", sizes: "32x32", type: "image/png" },
+      { url: "/icon.png?v=6", sizes: "96x96", type: "image/png" },
+      { url: "/android-chrome-192x192.png?v=6", sizes: "192x192", type: "image/png" },
+      { url: "/android-chrome-512x512.png?v=6", sizes: "512x512", type: "image/png" },
     ],
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/apple-touch-icon.png?v=6", sizes: "180x180", type: "image/png" },
     ],
   },
   openGraph: {
@@ -67,7 +69,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/og-image.png?v=5",
+        url: "/og-image.png?v=6",
         width: 1200,
         height: 630,
         alt: "Bikroymart BD - Best Online Grocery Shopping in Bangladesh",
@@ -79,7 +81,7 @@ export const metadata = {
     title: "Bikroymart BD - Best Online Grocery Shopping in Bangladesh",
     description:
       "Fresh groceries and daily essentials delivered to your doorstep in 60 minutes with live GPS tracking.",
-    images: ["/og-image.png?v=5"],
+    images: ["/og-image.png?v=6"],
     creator: "@bikroymartbd",
     site: "@bikroymartbd",
   },
@@ -117,8 +119,8 @@ export default function RootLayout({ children }) {
     name: "Bikroymart BD",
     alternateName: ["Bikroy-Mart", "Bmaart", "Bikroy Mart BD"],
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.png?v=5`,
-    image: `${SITE_URL}/og-image.png?v=5`,
+    logo: `${SITE_URL}/icon.png?v=6`,
+    image: `${SITE_URL}/og-image.png?v=6`,
     description:
       "Next-Gen E-Commerce & Live Tracking Grocery Platform in Bangladesh.",
     telephone: "+8801713678644",
