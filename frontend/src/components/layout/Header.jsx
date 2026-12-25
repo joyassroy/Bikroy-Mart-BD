@@ -219,7 +219,7 @@ function HeaderContent() {
 
               {/* Logo - desktop only */}
               <Link href="/" className="hidden lg:flex flex-shrink-0 items-center">
-                <img src="/icon.png?v=4" alt="Bikroymart BD" className="h-20 w-auto" />
+                <img src="/icon.png?v=5" alt="Bikroymart BD" className="h-20 w-auto" />
               </Link>
 
               {/* Location - mobile */}
@@ -573,7 +573,7 @@ function HeaderContent() {
         >
           <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB]">
             <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center">
-              <img src="/icon.png?v=4" alt="Bikroymart BD" className="h-16 w-auto" />
+              <img src="/icon.png?v=5" alt="Bikroymart BD" className="h-16 w-auto" />
             </Link>
             <button onClick={() => setDrawerOpen(false)} className="p-2 rounded-full hover:bg-[#F3F4F6] transition text-[#364152]" aria-label="Close menu">
               <X size={22} />
@@ -723,7 +723,7 @@ function HeaderContent() {
           <div className="flex items-center justify-around py-1.5">
             <Link href="/" className={`flex flex-col items-center gap-0.5 flex-1 min-w-0 ${pathname === "/" ? "text-[#EC008C]" : "text-[#667085]"}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center transition ${pathname === "/" ? "bg-[#FCE8F3]" : "bg-[#F4F7FB]"}`}>
-                <img src="/icon.png?v=4" alt="Home" className="w-5 h-5 object-contain" />
+                <img src="/icon.png?v=5" alt="Home" className="w-5 h-5 object-contain" />
               </div>
               <span className="text-[9px] font-semibold truncate">{t.home}</span>
             </Link>
