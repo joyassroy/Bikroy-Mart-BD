@@ -1,0 +1,38 @@
+{
+  "name": "Bikroymart BD - Best Online Grocery Shopping in Bangladesh",
+  "short_name": "Bikroymart BD",
+  "description": "Next-Gen E-Commerce & Live Tracking Grocery Platform for Bangladesh. Fresh products delivered in 60 minutes.",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#00215B",
+  "theme_color": "#00215B",
+  "lang": "en-BD",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["shopping", "food", "lifestyle"]
+}

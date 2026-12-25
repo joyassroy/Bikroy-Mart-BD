@@ -3,7 +3,7 @@ import ProductDetailClient from "./ProductDetailClient";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bmaart.com";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5004/api";
 const IMAGE_BASE_URL = API_BASE_URL.replace(/\/api$/, "");
-const OG_IMAGE = "/og-image.png?v=3";
+const OG_IMAGE = "/og-image.png?v=4";
 
 function normalizeProductImage(image) {
   if (!image || (!image.startsWith("http") && !image.startsWith("/"))) return null;
